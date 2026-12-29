@@ -1,0 +1,6 @@
+{
+  "name": "D60 Beats",
+  "description": "Dark studio beat marketplace where artists audition, download free beats, and license instrumentals.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

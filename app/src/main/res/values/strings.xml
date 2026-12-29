@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name">D60 Beats</string>
+    <string name="brand_title">D60 BEATS</string>
+    <string name="brand_tagline">Studio Grade Instrumentals</string>
+    <string name="nav_discover">Discover</string>
+    <string name="nav_catalog">Catalog</string>
+    <string name="nav_licenses">Licenses</string>
+    <string name="nav_vault">Vault</string>
+    <string name="hero_badge">NEW DROP • VOL. 04</string>
+    <string name="hero_title">Midnight Analog Sessions</string>
+    <string name="hero_subtitle">Free untagged MP3 drops &amp; commercial WAV, Stems, and Exclusive licenses.</string>
+    <string name="hero_cta">Explore Beats</string>
+    <string name="section_free_drops">Free Drops</string>
+    <string name="section_trending">Trending Paid Beats</string>
+    <string name="section_see_all">See all</string>
+    <string name="search_placeholder">Search beats, mood, BPM, or key…</string>
+    <string name="badge_free">FREE</string>
+    <string name="badge_exclusive">EXCLUSIVE</string>
+    <string name="badge_owned">LICENSED</string>
+    <string name="badge_downloaded">DOWNLOADED</string>
+    <string name="action_download_free">Download Free</string>
+    <string name="action_license_from">License</string>
+    <string name="action_add_to_cart">Add to Cart</string>
+    <string name="action_checkout_now">Complete License Checkout</string>
+    <string name="action_view_certificate">View License</string>
+    <string name="action_share_beat">Share WAV</string>
+    <string name="cart_title">License Cart</string>
+    <string name="cart_empty_title">Your cart is empty</string>
+    <string name="cart_empty_subtitle">Add a paid beat license tier to unlock untagged WAVs, trackouts, and commercial rights.</string>
+    <string name="checkout_demo_notice">Demo Checkout — No real payment is charged. A local license agreement and playable WAV are issued instantly.</string>
+    <string name="vault_empty_downloads">No downloaded beats yet</string>
+    <string name="vault_empty_downloads_sub">Tap Free Download on any free beat or license a track to build your offline studio vault.</string>
+    <string name="vault_empty_saved">No saved beats yet</string>
+    <string name="vault_empty_saved_sub">Tap the heart icon on any beat to shortlist instrumentals for your next studio session.</string>
+</resources>

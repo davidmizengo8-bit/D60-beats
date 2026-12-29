@@ -1,0 +1,159 @@
+{
+  "entities": {
+    "Beat": {
+      "title": "Beat",
+      "description": "Published instrumental beat created and managed exclusively by the D60 Beats admin.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Display title of the beat" },
+        "producer": { "type": "string", "description": "Producer credit label" },
+        "genre": { "type": "string", "description": "Musical genre" },
+        "mood": { "type": "string", "description": "Mood descriptor" },
+        "bpm": { "type": "integer", "description": "Tempo in beats per minute" },
+        "musicalKey": { "type": "string", "description": "Key signature such as F Min" },
+        "rootMidi": { "type": "integer", "description": "MIDI root note for audio preview synthesis" },
+        "durationSeconds": { "type": "integer", "description": "Track duration in seconds" },
+        "freeDrop": { "type": "boolean", "description": "True when beat is free for non-profit download" },
+        "coverArtName": { "type": "string", "description": "Cover artwork enum name" },
+        "tintHex": { "type": "integer", "description": "ARGB tint overlay value" },
+        "playsCount": { "type": "string", "description": "Display plays label" },
+        "releaseLabel": { "type": "string", "description": "Short release tag badge" },
+        "featured": { "type": "boolean", "description": "Whether beat is featured on Discover" },
+        "tags": { "type": "array", "description": "Up to 8 short search tags" },
+        "description": { "type": "string", "description": "Beat production notes" },
+        "synthPresetName": { "type": "string", "description": "Audio synth preset enum name" },
+        "waveformBars": { "type": "array", "description": "Normalized waveform bar amplitudes" },
+        "priceMp3": { "type": "number", "description": "Basic MP3 lease price in USD" },
+        "priceWav": { "type": "number", "description": "Studio WAV lease price in USD" },
+        "priceStems": { "type": "number", "description": "Trackout stems price in USD" },
+        "priceExclusive": { "type": "number", "description": "Exclusive rights price in USD" },
+        "audioUrl": { "type": "string", "description": "Optional external audio URL" },
+        "createdBy": { "type": "string", "description": "Admin UID who created the beat" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "title", "producer", "genre", "mood", "bpm", "musicalKey", "rootMidi",
+        "durationSeconds", "freeDrop", "coverArtName", "tintHex", "playsCount",
+        "releaseLabel", "featured", "tags", "description", "synthPresetName",
+        "waveformBars", "priceMp3", "priceWav", "priceStems", "priceExclusive",
+        "createdBy", "createdAt", "updatedAt"
+      ]
+    },
+    "StoreConfig": {
+      "title": "StoreConfig",
+      "description": "Editable storefront hero banner and brand tagline managed exclusively by admin.",
+      "type": "object",
+      "properties": {
+        "heroBadge": { "type": "string", "description": "Top badge text on Discover hero" },
+        "heroTitle": { "type": "string", "description": "Headline on Discover hero" },
+        "heroSubtitle": { "type": "string", "description": "Subtitle on Discover hero" },
+        "brandTagline": { "type": "string", "description": "Short tagline under brand title" },
+        "updatedBy": { "type": "string", "description": "Admin UID who updated config" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()" }
+      },
+      "required": ["heroBadge", "heroTitle", "heroSubtitle", "brandTagline", "updatedBy", "updatedAt"]
+    },
+    "Favorite": {
+      "title": "Favorite",
+      "description": "Beat bookmarked by an authenticated artist.",
+      "type": "object",
+      "properties": {
+        "beatId": { "type": "string", "description": "Referenced beat document ID" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()" }
+      },
+      "required": ["beatId", "createdAt"]
+    },
+    "CartItem": {
+      "title": "CartItem",
+      "description": "Beat license item staged in the user's cart.",
+      "type": "object",
+      "properties": {
+        "beatId": { "type": "string", "description": "Referenced beat document ID" },
+        "beatTitle": { "type": "string", "description": "Beat title snapshot" },
+        "producer": { "type": "string", "description": "Producer snapshot" },
+        "tierCode": { "type": "string", "description": "LicenseTier enum code" },
+        "price": { "type": "number", "description": "Price snapshot" },
+        "bpm": { "type": "integer", "description": "BPM snapshot" },
+        "musicalKey": { "type": "string", "description": "Musical key snapshot" },
+        "coverArtName": { "type": "string", "description": "Cover artwork name snapshot" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()" }
+      },
+      "required": ["beatId", "beatTitle", "producer", "tierCode", "price", "bpm", "musicalKey", "coverArtName", "createdAt", "updatedAt"]
+    },
+    "LicenseRecord": {
+      "title": "LicenseRecord",
+      "description": "Issued free download or paid license certificate record owned by the artist.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "licenseCode": { "type": "string", "description": "Unique certificate code" },
+        "beatId": { "type": "string", "description": "Referenced beat document ID" },
+        "beatTitle": { "type": "string", "description": "Beat title" },
+        "producer": { "type": "string", "description": "Producer label" },
+        "bpm": { "type": "integer", "description": "Tempo" },
+        "musicalKey": { "type": "string", "description": "Key" },
+        "tierCode": { "type": "string", "description": "LicenseTier code" },
+        "buyerArtistName": { "type": "string", "description": "Artist name on certificate" },
+        "buyerEmail": { "type": "string", "description": "Artist contact email" },
+        "paymentMethod": { "type": "string", "description": "Payment label" },
+        "pricePaid": { "type": "number", "description": "Price paid in USD" },
+        "termsSummary": { "type": "string", "description": "Full text license summary" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId", "licenseCode", "beatId", "beatTitle", "producer", "bpm",
+        "musicalKey", "tierCode", "buyerArtistName", "buyerEmail", "paymentMethod",
+        "pricePaid", "termsSummary", "createdAt"
+      ]
+    },
+    "OrderRecord": {
+      "title": "OrderRecord",
+      "description": "Sales record readable by buyer and admin for revenue tracking.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Buyer Firebase Auth UID" },
+        "licenseCode": { "type": "string", "description": "Issued certificate code" },
+        "beatId": { "type": "string", "description": "Beat document ID" },
+        "beatTitle": { "type": "string", "description": "Beat title" },
+        "tierCode": { "type": "string", "description": "LicenseTier code" },
+        "buyerArtistName": { "type": "string", "description": "Buyer artist name" },
+        "buyerEmail": { "type": "string", "description": "Buyer email" },
+        "pricePaid": { "type": "number", "description": "Amount paid in USD" },
+        "paymentMethod": { "type": "string", "description": "Payment method label" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId", "licenseCode", "beatId", "beatTitle", "tierCode",
+        "buyerArtistName", "buyerEmail", "pricePaid", "paymentMethod", "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/beats/{beatId}": {
+      "schema": { "$ref": "#/entities/Beat" },
+      "description": "Global published beat catalog readable by signed-in artists, writable only by admin davidmizengo8@gmail.com."
+    },
+    "/storeConfig/{configId}": {
+      "schema": { "$ref": "#/entities/StoreConfig" },
+      "description": "Global storefront hero settings editable only by admin."
+    },
+    "/users/{userId}/favorites/{beatId}": {
+      "schema": { "$ref": "#/entities/Favorite" },
+      "description": "Per-user saved beats."
+    },
+    "/users/{userId}/cart/{beatId}": {
+      "schema": { "$ref": "#/entities/CartItem" },
+      "description": "Per-user license cart."
+    },
+    "/users/{userId}/licenses/{licenseId}": {
+      "schema": { "$ref": "#/entities/LicenseRecord" },
+      "description": "Per-user issued license certificates and free downloads."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/OrderRecord" },
+      "description": "Sales ledger accessible to the buyer and verified admin."
+    }
+  }
+}

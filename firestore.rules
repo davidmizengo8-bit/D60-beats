@@ -1,0 +1,272 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net — default deny all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL HELPERS ---
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isSignedIn() { return request.auth != null; }
+    function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Strictly verified admin identity — rejects unverified email spoofing
+    function isAdmin() {
+      return isSignedIn() &&
+             request.auth.token.email != null &&
+             request.auth.token.email_verified == true &&
+             request.auth.token.email.lower() == 'davidmizengo8@gmail.com';
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidTierCode(code) {
+      return code in ['FREE', 'MP3', 'WAV', 'STEMS', 'EXCL'];
+    }
+
+    // --- VALIDATION BLUEPRINTS ---
+    function isValidBeat(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+             data.producer is string && data.producer.size() >= 1 && data.producer.size() <= 60 &&
+             data.genre is string && data.genre.size() >= 1 && data.genre.size() <= 40 &&
+             data.mood is string && data.mood.size() >= 1 && data.mood.size() <= 40 &&
+             data.bpm is int && data.bpm >= 40 && data.bpm <= 260 &&
+             data.musicalKey is string && data.musicalKey.size() >= 1 && data.musicalKey.size() <= 20 &&
+             data.rootMidi is int && data.rootMidi >= 24 && data.rootMidi <= 84 &&
+             data.durationSeconds is int && data.durationSeconds >= 10 && data.durationSeconds <= 1800 &&
+             data.freeDrop is bool &&
+             data.coverArtName in ['TRAP_CITY', 'AFRO_GOLD', 'LOFI_VINYL'] &&
+             data.tintHex is int &&
+             data.playsCount is string && data.playsCount.size() <= 20 &&
+             data.releaseLabel is string && data.releaseLabel.size() <= 40 &&
+             data.featured is bool &&
+             data.tags is list && data.tags.size() <= 8 && (data.tags.size() == 0 || data.tags[0] is string) &&
+             data.description is string && data.description.size() <= 600 &&
+             data.synthPresetName in ['TRAP_DARK', 'DRILL_SLIDE', 'AFRO_GROOVE', 'RNB_VELVET', 'LOFI_VINYL', 'BOOMBAP_RAW'] &&
+             data.waveformBars is list && data.waveformBars.size() >= 4 && data.waveformBars.size() <= 64 &&
+             data.waveformBars[0] is number &&
+             data.priceMp3 is number && data.priceMp3 >= 0 && data.priceMp3 <= 100000 &&
+             data.priceWav is number && data.priceWav >= 0 && data.priceWav <= 100000 &&
+             data.priceStems is number && data.priceStems >= 0 && data.priceStems <= 100000 &&
+             data.priceExclusive is number && data.priceExclusive >= 0 && data.priceExclusive <= 1000000 &&
+             (!('audioUrl' in data) || (data.audioUrl is string && data.audioUrl.size() <= 500)) &&
+             data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidStoreConfig(data) {
+      return data.heroBadge is string && data.heroBadge.size() <= 40 &&
+             data.heroTitle is string && data.heroTitle.size() >= 1 && data.heroTitle.size() <= 80 &&
+             data.heroSubtitle is string && data.heroSubtitle.size() <= 200 &&
+             data.brandTagline is string && data.brandTagline.size() <= 60 &&
+             data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidFavorite(data) {
+      return data.beatId is string && isValidId(data.beatId) &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidCartItem(data) {
+      return data.beatId is string && isValidId(data.beatId) &&
+             data.beatTitle is string && data.beatTitle.size() >= 1 && data.beatTitle.size() <= 80 &&
+             data.producer is string && data.producer.size() >= 1 && data.producer.size() <= 60 &&
+             isValidTierCode(data.tierCode) &&
+             data.price is number && data.price >= 0 && data.price <= 1000000 &&
+             data.bpm is int && data.bpm >= 40 && data.bpm <= 260 &&
+             data.musicalKey is string && data.musicalKey.size() >= 1 && data.musicalKey.size() <= 20 &&
+             data.coverArtName in ['TRAP_CITY', 'AFRO_GOLD', 'LOFI_VINYL'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidLicenseRecord(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.licenseCode is string && data.licenseCode.size() >= 4 && data.licenseCode.size() <= 64 &&
+             data.beatId is string && isValidId(data.beatId) &&
+             data.beatTitle is string && data.beatTitle.size() >= 1 && data.beatTitle.size() <= 80 &&
+             data.producer is string && data.producer.size() >= 1 && data.producer.size() <= 60 &&
+             data.bpm is int && data.bpm >= 40 && data.bpm <= 260 &&
+             data.musicalKey is string && data.musicalKey.size() >= 1 && data.musicalKey.size() <= 20 &&
+             isValidTierCode(data.tierCode) &&
+             data.buyerArtistName is string && data.buyerArtistName.size() >= 1 && data.buyerArtistName.size() <= 80 &&
+             data.buyerEmail is string && data.buyerEmail.size() >= 3 && data.buyerEmail.size() <= 120 &&
+             data.paymentMethod is string && data.paymentMethod.size() >= 1 && data.paymentMethod.size() <= 60 &&
+             data.pricePaid is number && data.pricePaid >= 0 && data.pricePaid <= 1000000 &&
+             data.termsSummary is string && data.termsSummary.size() >= 1 && data.termsSummary.size() <= 4000 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    function isValidOrderRecord(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.licenseCode is string && data.licenseCode.size() >= 4 && data.licenseCode.size() <= 64 &&
+             data.beatId is string && isValidId(data.beatId) &&
+             data.beatTitle is string && data.beatTitle.size() >= 1 && data.beatTitle.size() <= 80 &&
+             isValidTierCode(data.tierCode) &&
+             data.buyerArtistName is string && data.buyerArtistName.size() >= 1 && data.buyerArtistName.size() <= 80 &&
+             data.buyerEmail is string && data.buyerEmail.size() >= 3 && data.buyerEmail.size() <= 120 &&
+             data.pricePaid is number && data.pricePaid >= 0 && data.pricePaid <= 1000000 &&
+             data.paymentMethod is string && data.paymentMethod.size() >= 1 && data.paymentMethod.size() <= 60 &&
+             isValidTimestamp(data.createdAt);
+    }
+
+    // --- /beats/{beatId} (Public catalog for signed-in users; Admin-only writes) ---
+    match /beats/{beatId} {
+      allow get: if isSignedIn() && isValidId(beatId);
+      allow list: if isSignedIn();
+
+      allow create: if isAdmin() &&
+                       isValidId(beatId) &&
+                       incoming().keys().hasAll([
+                         'title', 'producer', 'genre', 'mood', 'bpm', 'musicalKey', 'rootMidi',
+                         'durationSeconds', 'freeDrop', 'coverArtName', 'tintHex', 'playsCount',
+                         'releaseLabel', 'featured', 'tags', 'description', 'synthPresetName',
+                         'waveformBars', 'priceMp3', 'priceWav', 'priceStems', 'priceExclusive',
+                         'createdBy', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'title', 'producer', 'genre', 'mood', 'bpm', 'musicalKey', 'rootMidi',
+                         'durationSeconds', 'freeDrop', 'coverArtName', 'tintHex', 'playsCount',
+                         'releaseLabel', 'featured', 'tags', 'description', 'synthPresetName',
+                         'waveformBars', 'priceMp3', 'priceWav', 'priceStems', 'priceExclusive',
+                         'audioUrl', 'createdBy', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdBy == request.auth.uid &&
+                       isValidBeat(incoming());
+
+      allow update: if isAdmin() &&
+                       isValidId(beatId) &&
+                       isValidBeat(incoming()) &&
+                       incoming().createdBy == existing().createdBy &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'producer', 'genre', 'mood', 'bpm', 'musicalKey', 'rootMidi',
+                         'durationSeconds', 'freeDrop', 'coverArtName', 'tintHex', 'playsCount',
+                         'releaseLabel', 'featured', 'tags', 'description', 'synthPresetName',
+                         'waveformBars', 'priceMp3', 'priceWav', 'priceStems', 'priceExclusive',
+                         'audioUrl', 'updatedAt'
+                       ]);
+
+      allow delete: if isAdmin() && isValidId(beatId);
+    }
+
+    // --- /storeConfig/{configId} (Admin-editable storefront banner & tagline) ---
+    match /storeConfig/{configId} {
+      allow get: if isSignedIn() && isValidId(configId);
+      allow list: if isSignedIn();
+
+      allow create: if isAdmin() &&
+                       isValidId(configId) &&
+                       incoming().keys().hasAll(['heroBadge', 'heroTitle', 'heroSubtitle', 'brandTagline', 'updatedBy', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['heroBadge', 'heroTitle', 'heroSubtitle', 'brandTagline', 'updatedBy', 'updatedAt']) &&
+                       incoming().updatedBy == request.auth.uid &&
+                       isValidStoreConfig(incoming());
+
+      allow update: if isAdmin() &&
+                       isValidId(configId) &&
+                       isValidStoreConfig(incoming()) &&
+                       incoming().updatedBy == request.auth.uid &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['heroBadge', 'heroTitle', 'heroSubtitle', 'brandTagline', 'updatedBy', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(configId);
+    }
+
+    // --- /users/{userId}/favorites/{beatId} ---
+    match /users/{userId}/favorites/{beatId} {
+      allow get: if isOwner(userId) && isValidId(beatId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(beatId) &&
+                       incoming().keys().hasAll(['beatId', 'createdAt']) &&
+                       incoming().keys().hasOnly(['beatId', 'createdAt']) &&
+                       incoming().beatId == beatId &&
+                       isValidFavorite(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(beatId) &&
+                       isValidFavorite(incoming()) &&
+                       incoming().beatId == existing().beatId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([]);
+
+      allow delete: if isOwner(userId) && isValidId(beatId);
+    }
+
+    // --- /users/{userId}/cart/{beatId} ---
+    match /users/{userId}/cart/{beatId} {
+      allow get: if isOwner(userId) && isValidId(beatId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(beatId) &&
+                       incoming().keys().hasAll(['beatId', 'beatTitle', 'producer', 'tierCode', 'price', 'bpm', 'musicalKey', 'coverArtName', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['beatId', 'beatTitle', 'producer', 'tierCode', 'price', 'bpm', 'musicalKey', 'coverArtName', 'createdAt', 'updatedAt']) &&
+                       incoming().beatId == beatId &&
+                       isValidCartItem(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(beatId) &&
+                       isValidCartItem(incoming()) &&
+                       incoming().beatId == existing().beatId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['beatTitle', 'producer', 'tierCode', 'price', 'bpm', 'musicalKey', 'coverArtName', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(beatId);
+    }
+
+    // --- /users/{userId}/licenses/{licenseId} ---
+    match /users/{userId}/licenses/{licenseId} {
+      allow get: if (isOwner(userId) || isAdmin()) && isValidId(licenseId);
+      allow list: if isOwner(userId) || isAdmin();
+
+      allow create: if isOwner(userId) &&
+                       isValidId(licenseId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'licenseCode', 'beatId', 'beatTitle', 'producer', 'bpm',
+                         'musicalKey', 'tierCode', 'buyerArtistName', 'buyerEmail', 'paymentMethod',
+                         'pricePaid', 'termsSummary', 'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'licenseCode', 'beatId', 'beatTitle', 'producer', 'bpm',
+                         'musicalKey', 'tierCode', 'buyerArtistName', 'buyerEmail', 'paymentMethod',
+                         'pricePaid', 'termsSummary', 'createdAt'
+                       ]) &&
+                       incoming().userId == request.auth.uid &&
+                       isValidLicenseRecord(incoming());
+
+      allow update, delete: if isAdmin() && isValidId(licenseId);
+    }
+
+    // --- /orders/{orderId} (PII restricted strictly to owner or verified admin) ---
+    match /orders/{orderId} {
+      allow get: if isSignedIn() && isValidId(orderId) && (isAdmin() || existing().userId == request.auth.uid);
+      allow list: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+
+      allow create: if isSignedIn() &&
+                       isValidId(orderId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'licenseCode', 'beatId', 'beatTitle', 'tierCode',
+                         'buyerArtistName', 'buyerEmail', 'pricePaid', 'paymentMethod', 'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'licenseCode', 'beatId', 'beatTitle', 'tierCode',
+                         'buyerArtistName', 'buyerEmail', 'pricePaid', 'paymentMethod', 'createdAt'
+                       ]) &&
+                       incoming().userId == request.auth.uid &&
+                       isValidOrderRecord(incoming());
+
+      allow update, delete: if isAdmin() && isValidId(orderId);
+    }
+  }
+}
